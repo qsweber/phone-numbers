@@ -74,7 +74,7 @@ This produces:
 The `cdk/` directory is a standalone Go module containing a CDK app that defines two stacks,
 `phone-numbers-dev` and `phone-numbers-prod`, each targeting `us-west-2`.
 
-Pull requests deploy `phone-numbers-dev` and merges to `master` deploy `phone-numbers-prod`
+Pull requests deploy `phone-numbers-dev` and merges to `main` deploy `phone-numbers-prod`
 via GitHub Actions. To deploy by hand:
 
 1. Install the pinned CDK CLI (only needed once):
