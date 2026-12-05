@@ -9,7 +9,7 @@ Gives you an easy to remember alphanumeric for your phone number.
 Navigate to this URL:
 
 ```
-https://phone-numbers-api.quinnweber.com/v1/match?value=1800837863
+https://phonenumbers-api.quinnweber.com/v1/match?value=1800837863
 ```
 
 And you should get this output:
