@@ -45,11 +45,9 @@ The dictionary (`internal/words/words.txt`, built from [SCOWL](http://wordlist.a
 - `GET /v1/match?value=<phone number>`: returns the best match
 
 The API is an API Gateway HTTP API (`cdk/apigateway.go`) served at its default execute-api
-endpoint, with no custom domain. The stack's `ApiURL` output is the endpoint's base URL, and the
-stack writes the endpoint's hostname to the SSM parameter `/phone-numbers/<env>/api-hostname`.
-phone-numbers-web reads that parameter when it deploys and uses the hostname as the origin for its
-CloudFront `/api/*` behaviour, so the site keeps working if the API is ever replaced (redeploy the
-front end afterwards). Only `/v1/...` reaches the Lambda; other
+endpoint, with no custom domain. The stack's `ApiURL` output is the endpoint's base URL.
+phone-numbers-web's CloudFront distribution proxies `/api/*` to that endpoint, and its
+`cdk/config/*.json` holds the hostname, so update it there if the API is ever replaced. Only `/v1/...` reaches the Lambda; other
 paths get a `404` from API Gateway, and CORS preflights are answered by API Gateway too. The stage is throttled at 50 requests/second (bursts up to 100) and the Lambda's reserved
 concurrency is 20. Each request is logged as one JSON line both in the
 `/aws/apigateway/phone-numbers-<env>-api-access` log group and, for requests that reach the

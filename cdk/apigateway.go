@@ -107,7 +107,11 @@ func createAPIGatewayResources(
 	})
 
 	integration := awsapigatewayv2.NewCfnIntegration(scope, jsii.String("HttpApiIntegration"), &awsapigatewayv2.CfnIntegrationProps{
-		ApiId:                api.Ref(),
+		ApiId: api.Ref(),
+		// Changing the integration redeploys the auto-deployed $default stage. The description
+		// changed when the execute-api endpoint was re-enabled, which only takes effect on a new
+		// deployment; change it again for any other API-level setting that needs one.
+		Description:          jsii.String("Lambda proxy, served at the execute-api endpoint"),
 		IntegrationType:      jsii.String("AWS_PROXY"),
 		IntegrationUri:       function.AttrArn(),
 		PayloadFormatVersion: jsii.String("2.0"),
