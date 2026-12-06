@@ -4,12 +4,15 @@
 
 Gives you an easy to remember alphanumeric for your phone number.
 
+Try it at https://phonenumbers.quinnweber.com/ (the front end lives in
+[phone-numbers-web](https://github.com/qsweber/phone-numbers-web)).
+
 ## Example
 
-Navigate to this URL:
+The front end proxies `/api/*` to this API, so you can call it through the site:
 
 ```
-https://phonenumbers-api.quinnweber.com/v1/match?value=1800837863
+https://phonenumbers.quinnweber.com/api/v1/match?value=1800837863
 ```
 
 And you should get this output:
@@ -41,7 +44,12 @@ The dictionary (`internal/words/words.txt`, built from [SCOWL](http://wordlist.a
 - `GET /v1/ping`: health check
 - `GET /v1/match?value=<phone number>`: returns the best match
 
-The API is an API Gateway HTTP API (`cdk/apigateway.go`). Only `/v1/...` reaches the Lambda; other
+The API is an API Gateway HTTP API (`cdk/apigateway.go`) served at its default execute-api
+endpoint, with no custom domain. The stack's `ApiURL` output is the endpoint's base URL, and the
+stack writes the endpoint's hostname to the SSM parameter `/phone-numbers/<env>/api-hostname`.
+phone-numbers-web reads that parameter when it deploys and uses the hostname as the origin for its
+CloudFront `/api/*` behaviour, so the site keeps working if the API is ever replaced (redeploy the
+front end afterwards). Only `/v1/...` reaches the Lambda; other
 paths get a `404` from API Gateway, and CORS preflights are answered by API Gateway too. The stage is throttled at 50 requests/second (bursts up to 100) and the Lambda's reserved
 concurrency is 20. Each request is logged as one JSON line both in the
 `/aws/apigateway/phone-numbers-<env>-api-access` log group and, for requests that reach the
