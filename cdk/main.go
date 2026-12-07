@@ -10,10 +10,6 @@ type EnvConfig struct {
 	Env     string
 	Account string
 	Region  string
-	ZoneID  string
-
-	// Custom domain for the API Gateway (e.g. "phonenumbers-dev-api.quinnweber.com").
-	ApiDomainName string
 }
 
 func main() {
@@ -22,11 +18,9 @@ func main() {
 	account := "120356305272"
 
 	NewPhoneNumbersStack(app, "phone-numbers-dev", EnvConfig{
-		Env:           "dev",
-		Account:       account,
-		Region:        "us-west-2",
-		ZoneID:        "Z07290422T6PHN4TKVNW0",
-		ApiDomainName: "phonenumbers-dev-api.quinnweber.com",
+		Env:     "dev",
+		Account: account,
+		Region:  "us-west-2",
 	}, &awscdk.StackProps{
 		Env: &awscdk.Environment{
 			Account: jsii.String(account),
@@ -35,11 +29,9 @@ func main() {
 	})
 
 	NewPhoneNumbersStack(app, "phone-numbers-prod", EnvConfig{
-		Env:           "prod",
-		Account:       account,
-		Region:        "us-west-2",
-		ZoneID:        "Z07290422T6PHN4TKVNW0",
-		ApiDomainName: "phonenumbers-api.quinnweber.com",
+		Env:     "prod",
+		Account: account,
+		Region:  "us-west-2",
 	}, &awscdk.StackProps{
 		Env: &awscdk.Environment{
 			Account: jsii.String(account),

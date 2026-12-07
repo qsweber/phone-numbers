@@ -46,15 +46,6 @@ var accessLogFormat = func() string {
 	return string(format)
 }()
 
-// CORS is configured on the API, so API Gateway answers browser preflights itself without
-// invoking the Lambda, and browsers cache the result for corsMaxAgeSeconds.
-var (
-	corsAllowMethods = []string{"GET", "OPTIONS"}
-	corsAllowHeaders = []string{"Content-Type"}
-)
-
-const corsMaxAgeSeconds = 86400
-
 type APIGatewayResources struct {
 	Function awslambda.CfnFunction
 	Api      awsapigatewayv2.CfnApi
@@ -89,20 +80,16 @@ func createAPIGatewayResources(
 	})
 	function.AddDependency(role)
 
-	// An HTTP API (API Gateway v2). API Gateway handles CORS preflights and rejects paths outside
+	// An HTTP API (API Gateway v2). API Gateway rejects paths outside
 	// /v1/ before they reach the Lambda; routing within /v1/ happens in the Go handler.
-	// The default execute-api endpoint is disabled, so the custom domain is the only way in.
+	// It is served at its default execute-api endpoint; there is no custom domain.
 	api := awsapigatewayv2.NewCfnApi(scope, jsii.String("HttpApi"), &awsapigatewayv2.CfnApiProps{
-		Name:                      jsii.String(projectStackName + "-api"),
-		Description:               jsii.String("An HTTP API for the " + projectStackName + " function"),
-		ProtocolType:              jsii.String("HTTP"),
-		DisableExecuteApiEndpoint: jsii.Bool(true),
-		CorsConfiguration: &awsapigatewayv2.CfnApi_CorsProperty{
-			AllowOrigins: jsii.Strings("*"),
-			AllowMethods: jsii.Strings(corsAllowMethods...),
-			AllowHeaders: jsii.Strings(corsAllowHeaders...),
-			MaxAge:       jsii.Number(corsMaxAgeSeconds),
-		},
+		Name:         jsii.String(projectStackName + "-api"),
+		Description:  jsii.String("An HTTP API for the " + projectStackName + " function"),
+		ProtocolType: jsii.String("HTTP"),
+		// Set explicitly: the endpoint used to be disabled, and removing the property from the
+		// template doesn't reset it on the existing API.
+		DisableExecuteApiEndpoint: jsii.Bool(false),
 	})
 
 	integration := awsapigatewayv2.NewCfnIntegration(scope, jsii.String("HttpApiIntegration"), &awsapigatewayv2.CfnIntegrationProps{
@@ -116,7 +103,7 @@ func createAPIGatewayResources(
 	// invoking the Lambda (throttled 429s, unmatched routes and preflights, for example).
 	accessLogGroup := newLogGroup(scope, "HttpApiAccessLogs", "/aws/apigateway/"+projectStackName+"-api-access")
 
-	// The $default stage is served at the root of the custom domain (no stage name in the path)
+	// The $default stage is served at the root of the endpoint (no stage name in the path)
 	// and redeploys automatically whenever routes or integrations change.
 	stage := awsapigatewayv2.NewCfnStage(scope, jsii.String("HttpApiStage"), &awsapigatewayv2.CfnStageProps{
 		ApiId:      api.Ref(),

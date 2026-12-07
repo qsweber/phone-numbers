@@ -17,13 +17,16 @@ func NewPhoneNumbersStack(scope constructs.Construct, id string, cfg EnvConfig, 
 
 	apigatewayResources := createAPIGatewayResources(stack, projectStackName, cfg, role)
 
-	createCustomDomainResources(stack, cfg, apigatewayResources.Api, apigatewayResources.Stage)
+	// The API is served only at its default execute-api endpoint (no custom domain). The front end
+	// (qsweber/phone-numbers-web) proxies /api/* to it through its CloudFront distribution; its
+	// config holds this endpoint's hostname, so update it there if the API is ever replaced.
+	apiHostname := fmt.Sprintf("%s.execute-api.%s.amazonaws.com", *apigatewayResources.Api.Ref(), cfg.Region)
 
 	awscdk.NewCfnOutput(stack, jsii.String("LambdaName"), &awscdk.CfnOutputProps{
 		Value: apigatewayResources.Function.FunctionName(),
 	})
-	awscdk.NewCfnOutput(stack, jsii.String("CustomDomainURL"), &awscdk.CfnOutputProps{
-		Value: jsii.String(fmt.Sprintf("https://%s/v1/{message}", cfg.ApiDomainName)),
+	awscdk.NewCfnOutput(stack, jsii.String("ApiURL"), &awscdk.CfnOutputProps{
+		Value: jsii.String(fmt.Sprintf("https://%s/v1", apiHostname)),
 	})
 
 	return stack
