@@ -82,13 +82,12 @@ func createAPIGatewayResources(
 
 	// An HTTP API (API Gateway v2). API Gateway rejects paths outside
 	// /v1/ before they reach the Lambda; routing within /v1/ happens in the Go handler.
-	// It is served at its default execute-api endpoint; there is no custom domain.
+	// It is served at its default execute-api endpoint.
 	api := awsapigatewayv2.NewCfnApi(scope, jsii.String("HttpApi"), &awsapigatewayv2.CfnApiProps{
 		Name:         jsii.String(projectStackName + "-api"),
 		Description:  jsii.String("An HTTP API for the " + projectStackName + " function"),
 		ProtocolType: jsii.String("HTTP"),
-		// Set explicitly: the endpoint used to be disabled, and removing the property from the
-		// template doesn't reset it on the existing API.
+		// Keep this explicit: CloudFormation doesn't reset an omitted property on an existing API.
 		DisableExecuteApiEndpoint: jsii.Bool(false),
 	})
 
