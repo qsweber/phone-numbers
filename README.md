@@ -48,7 +48,8 @@ The API is an API Gateway HTTP API (`cdk/apigateway.go`) served at its default e
 endpoint, with no custom domain. The stack's `ApiURL` output is the endpoint's base URL.
 phone-numbers-web's CloudFront distribution proxies `/api/*` to that endpoint, and its
 `cdk/config/*.json` holds the hostname, so update it there if the API is ever replaced. Only `/v1/...` reaches the Lambda; other
-paths get a `404` from API Gateway, and CORS preflights are answered by API Gateway too. The stage is throttled at 50 requests/second (bursts up to 100) and the Lambda's reserved
+paths get a `404` from API Gateway. There is no CORS configuration: browsers reach the API only
+through the front end's own origin. The stage is throttled at 50 requests/second (bursts up to 100) and the Lambda's reserved
 concurrency is 20. Each request is logged as one JSON line both in the
 `/aws/apigateway/phone-numbers-<env>-api-access` log group and, for requests that reach the
 Lambda, in `/phone-numbers-<env>/apigateway-function`. Log groups keep 30 days of logs.

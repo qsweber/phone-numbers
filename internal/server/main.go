@@ -46,14 +46,12 @@ func (s *ServerImpl) Handle(ctx context.Context, req Request) Response {
 	}
 }
 
-// corsHeaders are set on every response for clients that call the server directly. Behind API
-// Gateway, the HTTP API's CORS configuration (cdk/apigateway.go) answers preflights and takes
-// precedence over these headers.
-func corsHeaders() map[string]string {
+// responseHeaders are set on every response. There are no CORS headers: the front end calls the
+// API on its own origin, through its CloudFront distribution.
+func responseHeaders() map[string]string {
 	return map[string]string{
-		"Access-Control-Allow-Origin": "*",
-		"Cache-Control":               "no-store",
-		"Content-Type":                "application/json",
+		"Cache-Control": "no-store",
+		"Content-Type":  "application/json",
 	}
 }
 
@@ -63,14 +61,14 @@ func jsonResponse(statusCode int, value any) Response {
 		return errorResponse(500, err)
 	}
 
-	return Response{StatusCode: statusCode, Body: string(body), Headers: corsHeaders()}
+	return Response{StatusCode: statusCode, Body: string(body), Headers: responseHeaders()}
 }
 
 func errorResponse(statusCode int, err error) Response {
 	body, marshalErr := json.Marshal(map[string]string{"error": err.Error()})
 	if marshalErr != nil {
-		return Response{StatusCode: statusCode, Body: `{"error":"failed to marshal error response"}`, Headers: corsHeaders()}
+		return Response{StatusCode: statusCode, Body: `{"error":"failed to marshal error response"}`, Headers: responseHeaders()}
 	}
 
-	return Response{StatusCode: statusCode, Body: string(body), Headers: corsHeaders()}
+	return Response{StatusCode: statusCode, Body: string(body), Headers: responseHeaders()}
 }

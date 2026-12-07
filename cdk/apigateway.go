@@ -46,17 +46,6 @@ var accessLogFormat = func() string {
 	return string(format)
 }()
 
-// CORS is configured on the API, so API Gateway answers browser preflights itself without
-// invoking the Lambda, and browsers cache the result for corsMaxAgeSeconds. The production front
-// end calls the API through its own CloudFront distribution (same origin), so CORS matters only
-// for other callers, such as the front end's local dev server.
-var (
-	corsAllowMethods = []string{"GET", "OPTIONS"}
-	corsAllowHeaders = []string{"Content-Type"}
-)
-
-const corsMaxAgeSeconds = 86400
-
 type APIGatewayResources struct {
 	Function awslambda.CfnFunction
 	Api      awsapigatewayv2.CfnApi
@@ -91,19 +80,13 @@ func createAPIGatewayResources(
 	})
 	function.AddDependency(role)
 
-	// An HTTP API (API Gateway v2). API Gateway handles CORS preflights and rejects paths outside
+	// An HTTP API (API Gateway v2). API Gateway rejects paths outside
 	// /v1/ before they reach the Lambda; routing within /v1/ happens in the Go handler.
 	// It is served at its default execute-api endpoint; there is no custom domain.
 	api := awsapigatewayv2.NewCfnApi(scope, jsii.String("HttpApi"), &awsapigatewayv2.CfnApiProps{
 		Name:         jsii.String(projectStackName + "-api"),
 		Description:  jsii.String("An HTTP API for the " + projectStackName + " function"),
 		ProtocolType: jsii.String("HTTP"),
-		CorsConfiguration: &awsapigatewayv2.CfnApi_CorsProperty{
-			AllowOrigins: jsii.Strings("*"),
-			AllowMethods: jsii.Strings(corsAllowMethods...),
-			AllowHeaders: jsii.Strings(corsAllowHeaders...),
-			MaxAge:       jsii.Number(corsMaxAgeSeconds),
-		},
 	})
 
 	integration := awsapigatewayv2.NewCfnIntegration(scope, jsii.String("HttpApiIntegration"), &awsapigatewayv2.CfnIntegrationProps{
