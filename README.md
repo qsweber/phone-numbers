@@ -45,7 +45,7 @@ The dictionary (`internal/words/words.txt`, built from [SCOWL](http://wordlist.a
 - `GET /v1/match?value=<phone number>`: returns the best match
 
 The API is an API Gateway HTTP API (`cdk/apigateway.go`) served at its default execute-api
-endpoint, with no custom domain. The stack's `ApiURL` output is the endpoint's base URL.
+endpoint. The stack's `ApiURL` output is the endpoint's base URL.
 phone-numbers-web's CloudFront distribution proxies `/api/*` to that endpoint, and its
 `cdk/config/*.json` holds the hostname, so update it there if the API is ever replaced. Only `/v1/...` reaches the Lambda; other
 paths get a `404` from API Gateway. There is no CORS configuration: browsers reach the API only

@@ -17,7 +17,7 @@ func NewPhoneNumbersStack(scope constructs.Construct, id string, cfg EnvConfig, 
 
 	apigatewayResources := createAPIGatewayResources(stack, projectStackName, cfg, role)
 
-	// The API is served only at its default execute-api endpoint (no custom domain). The front end
+	// The API is served only at its default execute-api endpoint. The front end
 	// (qsweber/phone-numbers-web) proxies /api/* to it through its CloudFront distribution; its
 	// config holds this endpoint's hostname, so update it there if the API is ever replaced.
 	apiHostname := fmt.Sprintf("%s.execute-api.%s.amazonaws.com", *apigatewayResources.Api.Ref(), cfg.Region)

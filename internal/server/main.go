@@ -46,8 +46,7 @@ func (s *ServerImpl) Handle(ctx context.Context, req Request) Response {
 	}
 }
 
-// responseHeaders are set on every response. There are no CORS headers: the front end calls the
-// API on its own origin, through its CloudFront distribution.
+// responseHeaders are set on every response.
 func responseHeaders() map[string]string {
 	return map[string]string{
 		"Cache-Control": "no-store",
