@@ -87,14 +87,13 @@ func createAPIGatewayResources(
 		Name:         jsii.String(projectStackName + "-api"),
 		Description:  jsii.String("An HTTP API for the " + projectStackName + " function"),
 		ProtocolType: jsii.String("HTTP"),
+		// Set explicitly: the endpoint used to be disabled, and removing the property from the
+		// template doesn't reset it on the existing API.
+		DisableExecuteApiEndpoint: jsii.Bool(false),
 	})
 
 	integration := awsapigatewayv2.NewCfnIntegration(scope, jsii.String("HttpApiIntegration"), &awsapigatewayv2.CfnIntegrationProps{
-		ApiId: api.Ref(),
-		// Changing the integration redeploys the auto-deployed $default stage. The description
-		// changed when the execute-api endpoint was re-enabled, which only takes effect on a new
-		// deployment; change it again for any other API-level setting that needs one.
-		Description:          jsii.String("Lambda proxy, served at the execute-api endpoint"),
+		ApiId:                api.Ref(),
 		IntegrationType:      jsii.String("AWS_PROXY"),
 		IntegrationUri:       function.AttrArn(),
 		PayloadFormatVersion: jsii.String("2.0"),
